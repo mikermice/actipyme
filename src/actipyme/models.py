@@ -1,5 +1,5 @@
 import enum
-from typing import Literal, Optional, Sequence, Any, assert_type
+from typing import Generic, Optional, Sequence, Any, TypeVar
 import datetime
 import pendulum
 from typing_extensions import Annotated
@@ -113,7 +113,10 @@ class ApiError(ApiModel):
     """Field or fields (if any) related to error"""
 
 
-class ItemList[A: ApiModel](ApiModel):
+A = TypeVar("A", bound=ApiModel)
+
+
+class ItemList(ApiModel, Generic[A]):
     """Base list of items"""
 
     items: Sequence[A]
@@ -126,8 +129,8 @@ class ItemList[A: ApiModel](ApiModel):
 
 class AllowedAction(ApiModel):
 
-    can_modify: bool
-    can_delete: bool
+    can_modify: Optional[bool] = None
+    can_delete: Optional[bool] = None
 
 
 class WithAllowedAction(ApiModel):
@@ -187,8 +190,14 @@ class User(WithIdModel):
     """User's last name"""
 
 
-class UserWithAllowedActions(User, WithAllowedAction):
-    pass
+class UserAllowedActions(ApiModel):
+
+    can_submit_timetrack: bool
+
+
+class UserWithAllowedActions(User):
+
+    allowed_actions: UserAllowedActions
 
 
 class UserList(ItemList[UserWithAllowedActions]):

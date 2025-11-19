@@ -4,6 +4,7 @@ from typing import (
     Optional,
     Sequence,
     Type,
+    TypeVar,
     Unpack,
 )
 import requests
@@ -65,6 +66,9 @@ class ApiException(Exception):
         self.err = err
 
 
+T = TypeVar("T", bound=ApiModel)
+
+
 class ApiClient:
 
     def __init__(self, url: str, auth: tuple[str, str] | AuthBase):
@@ -84,7 +88,7 @@ class ApiClient:
                 err = ApiError.model_validate(res.json())
                 raise ApiException(res.status_code, err)
 
-    def _get_data[T: ApiModel](
+    def _get_data(
         self,
         cls: Type[T],
         path: str,
